@@ -34,6 +34,14 @@
     "odekake-net": {
       "state": "normal",
       "note": ""
+    },
+    "kintetsu": {
+      "state": "normal",
+      "note": ""
+    },
+    "nagoya-subway": {
+      "state": "normal",
+      "note": ""
     }
   }
 }
