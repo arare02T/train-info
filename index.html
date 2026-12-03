@@ -99,7 +99,12 @@
       background: #e2e8f0;
       color: #334155;
     }
-    .badge-disruption {
+    .badge-delay {
+      background: #facc15;
+      color: #111827;
+      border: 1px solid #eab308;
+    }
+    .badge-suspend {
       background: #fee2e2;
       color: #b91c1c;
       border: 1px solid #fca5a5;
@@ -109,7 +114,10 @@
       color: #92400e;
       border: 1px solid #fcd34d;
     }
-    tr.is-disruption td {
+    tr.is-delay td {
+      background: #fffbeb;
+    }
+    tr.is-suspend td {
       background: #fffafa;
     }
     .empty {
@@ -207,11 +215,26 @@
 
   <script>
     let currentCat = 'all';
-    const statePriority = {
-      disruption: 0,
-      weather: 1,
-      normal: 2
+    const rankPriority = {
+      suspend: 0,
+      delay: 1,
+      weather: 2,
+      normal: 3
     };
+
+    function classifyBadge(state, note) {
+      const text = (note || '').trim();
+      if (text.includes('見合わせ') || text.includes('見合せ') || text === '運休') {
+        return { rank: 'suspend', cls: 'badge-suspend', label: text || '運転見合わせ' };
+      }
+      if (state === 'disruption') {
+        return { rank: 'delay', cls: 'badge-delay', label: text || '遅延' };
+      }
+      if (state === 'weather') {
+        return { rank: 'weather', cls: 'badge-weather', label: text || '気象影響' };
+      }
+      return { rank: 'normal', cls: 'badge-normal', label: '通常' };
+    }
 
     function selectTab(cat, btn) {
       currentCat = cat;
@@ -239,29 +262,22 @@
       rows.forEach(tr => {
         const key = tr.dataset.key;
         const info = companies[key] || { state: 'normal', note: '' };
-        const state = info.state || 'normal';
-        tr.dataset.state = state;
-        tr.classList.toggle('is-disruption', state === 'disruption');
+        const badgeInfo = classifyBadge(info.state || 'normal', info.note || '');
+
+        tr.dataset.rank = badgeInfo.rank;
+        tr.classList.toggle('is-delay', badgeInfo.rank === 'delay');
+        tr.classList.toggle('is-suspend', badgeInfo.rank === 'suspend');
 
         const badge = tr.querySelector('.badge');
         if (badge) {
-          badge.className = 'badge';
-          if (state === 'disruption') {
-            badge.classList.add('badge-disruption');
-            badge.textContent = info.note || '遅延';
-          } else if (state === 'weather') {
-            badge.classList.add('badge-weather');
-            badge.textContent = info.note || '気象影響';
-          } else {
-            badge.classList.add('badge-normal');
-            badge.textContent = '通常';
-          }
+          badge.className = `badge ${badgeInfo.cls}`;
+          badge.textContent = badgeInfo.label;
         }
       });
 
       rows.sort((a, b) => {
-        const pa = statePriority[a.dataset.state || 'normal'] ?? 2;
-        const pb = statePriority[b.dataset.state || 'normal'] ?? 2;
+        const pa = rankPriority[a.dataset.rank || 'normal'] ?? 3;
+        const pb = rankPriority[b.dataset.rank || 'normal'] ?? 3;
         if (pa !== pb) return pa - pb;
         return Number(a.dataset.order || 99) - Number(b.dataset.order || 99);
       });
