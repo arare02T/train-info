@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>運行情報ポータル</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      background: #fff;
+      color: #111;
+      font-family: sans-serif;
+      padding: 16px;
+      max-width: 820px;
+      margin: 0 auto;
+    }
+    h1 {
+      font-size: 1.3rem;
+      border-bottom: 2px solid #111;
+      padding-bottom: 8px;
+      margin-top: 0;
+    }
+    .search-wrap {
+      margin-bottom: 12px;
+    }
+    .search-wrap input {
+      width: 100%;
+      padding: 10px 12px;
+      font-size: 0.95rem;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+    }
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-bottom: 12px;
+    }
+    .tabs button {
+      padding: 8px 14px;
+      border: 1px solid #ccc;
+      background: #f5f5f5;
+      color: #111;
+      cursor: pointer;
+    }
+    .tabs button.active {
+      background: #fff;
+      font-weight: bold;
+      border-bottom: 2px solid #111;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    th, td {
+      border: 1px solid #ccc;
+      padding: 10px;
+      text-align: left;
+      vertical-align: middle;
+    }
+    th {
+      background: #f3f4f6;
+      font-size: 0.9rem;
+    }
+    td a {
+      color: #0b57d0;
+      font-weight: bold;
+      text-decoration: none;
+    }
+    td a:hover {
+      text-decoration: underline;
+    }
+    .empty {
+      text-align: center;
+      color: #666;
+      padding: 16px;
+    }
+  </style>
+</head>
+<body>
+  <h1>運行情報ポータル</h1>
+
+  <div class="search-wrap" id="search-wrap">
+    <input type="search" id="search-input" placeholder="会社名・路線・エリアで検索（例：JR東海、新幹線、名鉄、岐阜バス、おでかけネット）" oninput="renderHome()">
+  </div>
+
+  <div class="tabs" id="tabs">
+    <button class="active" data-tab="home" onclick="selectTab('home', this)">ホーム</button>
+    <button data-tab="history" onclick="selectTab('history', this)">更新履歴</button>
+    <button data-tab="others" onclick="selectTab('others', this)">他のサイト</button>
+  </div>
+
+  <!-- ホームタブ -->
+  <div id="tab-home">
+    <table>
+      <thead>
+        <tr>
+          <th>区分</th>
+          <th>会社・サイト名</th>
+          <th>対象エリア・内容</th>
+          <th>リンク</th>
+          <th>備考</th>
+        </tr>
+      </thead>
+      <tbody id="home-body">
+        <tr>
+          <td>JR（在来）</td>
+          <td>JR東海(在来)</td>
+          <td>東海エリア在来線</td>
+          <td><a href="https://traininfo.jr-central.co.jp/" target="_blank" rel="noopener noreferrer">運行状況</a></td>
+          <td>公式・別タブ</td>
+        </tr>
+        <tr>
+          <td>新幹線</td>
+          <td>JR東海道新幹線</td>
+          <td>東京〜新大阪</td>
+          <td><a href="https://traininfo.jr-central.co.jp/" target="_blank" rel="noopener noreferrer">運行状況</a></td>
+          <td>公式・別タブ</td>
+        </tr>
+        <tr>
+          <td>私鉄</td>
+          <td>名鉄</td>
+          <td>愛知・岐阜ほか名鉄各線</td>
+          <td><a href="https://www.meitetsu.co.jp/train/unten/" target="_blank" rel="noopener noreferrer">運行情報</a></td>
+          <td>公式・別タブ</td>
+        </tr>
+        <tr>
+          <td>バス</td>
+          <td>名鉄バス</td>
+          <td>路線バス・高速バス</td>
+          <td><a href="https://www.meitetsu-bus.co.jp/info/" target="_blank" rel="noopener noreferrer">運行情報</a></td>
+          <td>公式・別タブ</td>
+        </tr>
+        <tr>
+          <td>バス</td>
+          <td>岐阜バス</td>
+          <td>岐阜市・西濃・中濃ほか路線バス</td>
+          <td><a href="https://www.gifubus.co.jp/" target="_blank" rel="noopener noreferrer">公式サイト</a></td>
+          <td>運行情報確認</td>
+        </tr>
+        <tr>
+          <td>JR（在来）</td>
+          <td>JR西日本</td>
+          <td>近畿・中国・北陸ほか在来線</td>
+          <td><a href="https://www.train-guide.westjr.co.jp/" target="_blank" rel="noopener noreferrer">運行情報</a></td>
+          <td>公式・別タブ</td>
+        </tr>
+        <tr>
+          <td>走行位置</td>
+          <td>JR西日本おでかけネット</td>
+          <td>列車在線位置・運行状況</td>
+          <td><a href="https://www.train-guide.westjr.co.jp/" target="_blank" rel="noopener noreferrer">おでかけネット</a></td>
+          <td>在線位置確認</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- 更新履歴タブ -->
+  <div id="tab-history" style="display:none;">
+    <table>
+      <thead>
+        <tr>
+          <th>バージョン</th>
+          <th>日付</th>
+          <th>更新内容</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>v1.0.0</td>
+          <td>2026/12/03</td>
+          <td>公開開始しました。</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- 他のサイトタブ -->
+  <div id="tab-others" style="display:none;">
+    <table>
+      <thead>
+        <tr>
+          <th>サイト名</th>
+          <th>内容・概要</th>
+          <th>リンク</th>
+          <th>備考</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>総合サーバー時計</td>
+          <td>サーバー時刻・応答時間の確認サイト</td>
+          <td><a href="https://arare02t.github.io/global-server-time/" target="_blank" rel="noopener noreferrer">開く</a></td>
+          <td>別タブ</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <script>
+    let currentTab = 'home';
+
+    function selectTab(tabName, btn) {
+      currentTab = tabName;
+      document.querySelectorAll('#tabs button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+
+      document.getElementById('tab-home').style.display = tabName === 'home' ? 'block' : 'none';
+      document.getElementById('tab-history').style.display = tabName === 'history' ? 'block' : 'none';
+      document.getElementById('tab-others').style.display = tabName === 'others' ? 'block' : 'none';
+      document.getElementById('search-wrap').style.display = tabName === 'home' ? 'block' : 'none';
+
+      if (tabName === 'home') {
+        renderHome();
+      }
+    }
+
+    function renderHome() {
+      const q = document.getElementById('search-input').value.trim().toLowerCase();
+      const tbody = document.getElementById('home-body');
+      const rows = Array.from(tbody.querySelectorAll('tr:not(.empty-row)'));
+      let visible = 0;
+
+      rows.forEach(tr => {
+        const matchText = !q || tr.textContent.toLowerCase().includes(q);
+        tr.style.display = matchText ? '' : 'none';
+        if (matchText) visible++;
+      });
+
+      let emptyRow = tbody.querySelector('tr.empty-row');
+      if (visible === 0) {
+        if (!emptyRow) {
+          emptyRow = document.createElement('tr');
+          emptyRow.className = 'empty-row';
+          emptyRow.innerHTML = '<td colspan="5" class="empty">該当する運行情報はありません。</td>';
+          tbody.appendChild(emptyRow);
+        }
+      } else if (emptyRow) {
+        emptyRow.remove();
+      }
+    }
+  </script>
+</body>
+</html>
