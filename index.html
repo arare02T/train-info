@@ -15,43 +15,26 @@
       max-width: 820px;
       margin: 0 auto;
     }
-    /* 一番上：気象庁アラート枠 */
-    .weather-alert {
-      display: none;
-      margin-bottom: 12px;
-      padding: 10px 14px;
-      border-radius: 6px;
-      border: 1px solid #d97706;
-      background: #fffbeb;
-      color: #78350f;
-      font-size: 0.92rem;
-    }
-    .weather-alert.is-warning {
-      border-color: #dc2626;
-      background: #fef2f2;
-      color: #7f1d1d;
-    }
-    .weather-alert strong {
-      display: inline-block;
-      margin-right: 6px;
-    }
-    .weather-alert a {
-      color: inherit;
-      font-weight: bold;
-      margin-left: 8px;
-    }
-    .weather-meta {
-      display: block;
-      font-size: 0.8rem;
-      margin-top: 4px;
-      opacity: 0.9;
-    }
-
     h1 {
       font-size: 1.3rem;
       border-bottom: 2px solid #111;
       padding-bottom: 8px;
       margin-top: 0;
+    }
+    .weather-alert {
+      display: none;
+      margin-bottom: 12px;
+      padding: 10px 12px;
+      border-radius: 4px;
+      border: 1px solid #d97706;
+      background: #fef3c7;
+      color: #78350f;
+      font-size: 0.9rem;
+    }
+    .weather-alert.warning {
+      border-color: #dc2626;
+      background: #fee2e2;
+      color: #7f1d1d;
     }
     .search-wrap {
       margin-bottom: 12px;
@@ -103,316 +86,208 @@
     td a:hover {
       text-decoration: underline;
     }
-    tr.is-alert-row {
-      background: #fffbeb;
-    }
-    tr.is-disruption-row {
-      background: #fef2f2;
-    }
     .badge {
       display: inline-block;
+      margin-left: 6px;
       padding: 2px 7px;
-      border-radius: 4px;
       font-size: 0.75rem;
       font-weight: bold;
-      margin-left: 6px;
+      border-radius: 4px;
       vertical-align: middle;
     }
+    .badge-normal {
+      background: #e2e8f0;
+      color: #334155;
+    }
     .badge-disruption {
-      background: #dc2626;
-      color: #fff;
+      background: #fee2e2;
+      color: #b91c1c;
+      border: 1px solid #fca5a5;
     }
     .badge-weather {
-      background: #d97706;
-      color: #fff;
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #fcd34d;
     }
-    .badge-normal {
-      background: #e5e7eb;
-      color: #374151;
+    tr.is-disruption td {
+      background: #fffafa;
     }
     .empty {
       text-align: center;
       color: #666;
       padding: 16px;
     }
+    .meta {
+      margin-top: 10px;
+      font-size: 0.8rem;
+      color: #666;
+    }
   </style>
 </head>
 <body>
-  <!-- 一番上：気象庁アラート表示枠 -->
-  <div id="weather-alert" class="weather-alert" role="alert">
-    <span id="weather-alert-text"></span>
-    <a id="weather-alert-link" href="https://www.jma.go.jp/bosai/warning/" target="_blank" rel="noopener noreferrer">気象庁 警報・注意報</a>
-    <span id="weather-alert-meta" class="weather-meta"></span>
-  </div>
-
   <h1>運行情報ポータル</h1>
 
-  <div class="search-wrap" id="search-wrap">
-    <input type="search" id="search-input" placeholder="会社名・路線・エリアで検索（例：JR東海、新幹線、名鉄、岐阜バス、おでかけネット）" oninput="renderHome()">
+  <div id="weather-alert" class="weather-alert"></div>
+
+  <div class="search-wrap">
+    <input type="search" id="search-input" placeholder="路線・会社・エリアで検索（例：JR東海、新幹線、名鉄、岐阜バス）" oninput="render()">
   </div>
 
   <div class="tabs" id="tabs">
-    <button class="active" data-tab="home" onclick="selectTab('home', this)">ホーム</button>
-    <button data-tab="history" onclick="selectTab('history', this)">更新履歴</button>
-    <button data-tab="others" onclick="selectTab('others', this)">他のサイト</button>
+    <button class="active" data-cat="all" onclick="selectTab('all', this)">すべて</button>
+    <button data-cat="jr" onclick="selectTab('jr', this)">JR・新幹線</button>
+    <button data-cat="rail" onclick="selectTab('rail', this)">私鉄</button>
+    <button data-cat="bus" onclick="selectTab('bus', this)">バス</button>
   </div>
 
-  <!-- ホームタブ -->
-  <div id="tab-home">
-    <table>
-      <thead>
-        <tr>
-          <th>区分</th>
-          <th>会社・サイト名</th>
-          <th>対象エリア・内容</th>
-          <th>リンク</th>
-          <th>備考</th>
-        </tr>
-      </thead>
-      <tbody id="home-body">
-        <tr data-company="jr-central-zairaisen" data-order="1">
-          <td>JR（在来）</td>
-          <td>JR東海(在来)</td>
-          <td>東海エリア在来線</td>
-          <td><a href="https://traininfo.jr-central.co.jp/zairaisen/" target="_blank" rel="noopener noreferrer">在来線 運行情報</a></td>
-          <td>公式・別タブ</td>
-        </tr>
-        <tr data-company="shinkansen" data-order="2">
-          <td>新幹線</td>
-          <td>JR東海道新幹線</td>
-          <td>東京〜新大阪</td>
-          <td><a href="https://traininfo.jr-central.co.jp/shinkansen/pc/ja/index.html" target="_blank" rel="noopener noreferrer">新幹線 運行状況</a></td>
-          <td>公式・別タブ</td>
-        </tr>
-        <tr data-company="meitetsu" data-order="3">
-          <td>私鉄</td>
-          <td>名鉄</td>
-          <td>愛知・岐阜ほか名鉄各線</td>
-          <td><a href="https://top.meitetsu.co.jp/em/ryokaku/format3.html" target="_blank" rel="noopener noreferrer">運行情報</a></td>
-          <td>公式・別タブ</td>
-        </tr>
-        <tr data-company="meitetsu-bus" data-order="4">
-          <td>バス</td>
-          <td>名鉄バス</td>
-          <td>路線バス・高速バス</td>
-          <td><a href="https://www.meitetsu-bus.co.jp/info/" target="_blank" rel="noopener noreferrer">運行情報</a></td>
-          <td>公式・別タブ</td>
-        </tr>
-        <tr data-company="gifu-bus" data-order="5">
-          <td>バス</td>
-          <td>岐阜バス</td>
-          <td>岐阜市・西濃・中濃ほか路線バス・接近案内</td>
-          <td><a href="https://navi.gifu-bus.com/" target="_blank" rel="noopener noreferrer">バス案内・運行情報</a></td>
-          <td>公式・別タブ</td>
-        </tr>
-        <tr data-company="jr-west" data-order="6">
-          <td>JR（在来）</td>
-          <td>JR西日本</td>
-          <td>近畿・中国・北陸ほか在来線</td>
-          <td><a href="https://trafficinfo.westjr.co.jp/" target="_blank" rel="noopener noreferrer">運行情報</a></td>
-          <td>公式・別タブ</td>
-        </tr>
-        <tr data-company="odekake-net" data-order="7">
-          <td>走行位置</td>
-          <td>JR西日本おでかけネット</td>
-          <td>列車在線位置・運行状況</td>
-          <td><a href="https://www.jr-odekake.net/" target="_blank" rel="noopener noreferrer">おでかけネット</a></td>
-          <td>在線位置確認</td>
-        </tr>
-      </tbody>
-    </table>
-  </div>
+  <table>
+    <thead>
+      <tr>
+        <th>区分</th>
+        <th>サイト・会社名</th>
+        <th>対象エリア・内容</th>
+        <th>リンク</th>
+        <th>備考</th>
+      </tr>
+    </thead>
+    <tbody id="portal-body">
+      <tr data-key="jr-central-zairaisen" data-cat="jr" data-order="1">
+        <td>JR（在来線）</td>
+        <td>JR東海（在来）<span class="badge badge-normal">通常</span></td>
+        <td>東海エリア在来線</td>
+        <td><a href="https://traininfo.jr-central.co.jp/zairaisen/" target="_blank" rel="noopener noreferrer">運行状況</a></td>
+        <td>公式・別タブ</td>
+      </tr>
+      <tr data-key="shinkansen" data-cat="jr" data-order="2">
+        <td>新幹線</td>
+        <td>JR東海道新幹線<span class="badge badge-normal">通常</span></td>
+        <td>東京〜新大阪</td>
+        <td><a href="https://traininfo.jr-central.co.jp/" target="_blank" rel="noopener noreferrer">運行状況</a></td>
+        <td>公式・別タブ</td>
+      </tr>
+      <tr data-key="meitetsu" data-cat="rail" data-order="3">
+        <td>私鉄</td>
+        <td>名鉄<span class="badge badge-normal">通常</span></td>
+        <td>愛知・岐阜ほか名鉄各線</td>
+        <td><a href="https://top.meitetsu.co.jp/em/ryokaku/format3.html" target="_blank" rel="noopener noreferrer">運行情報</a></td>
+        <td>公式・別タブ</td>
+      </tr>
+      <tr data-key="meitetsu-bus" data-cat="bus" data-order="4">
+        <td>バス</td>
+        <td>名鉄バス<span class="badge badge-normal">通常</span></td>
+        <td>路線バス・高速バス</td>
+        <td><a href="https://www.meitetsu-bus.co.jp/info/" target="_blank" rel="noopener noreferrer">運行情報</a></td>
+        <td>公式・別タブ</td>
+      </tr>
+      <tr data-key="gifu-bus" data-cat="bus" data-order="5">
+        <td>バス</td>
+        <td>岐阜バス<span class="badge badge-normal">通常</span></td>
+        <td>岐阜市・西濃・中濃ほか路線バス</td>
+        <td><a href="https://www.gifubus.co.jp/" target="_blank" rel="noopener noreferrer">公式サイト</a></td>
+        <td>運行情報確認</td>
+      </tr>
+      <tr data-key="jr-west" data-cat="jr" data-order="6">
+        <td>JR（在来線）</td>
+        <td>JR西日本<span class="badge badge-normal">通常</span></td>
+        <td>近畿・中国・北陸ほか在来線</td>
+        <td><a href="https://trafficinfo.westjr.co.jp/" target="_blank" rel="noopener noreferrer">運行情報・走行位置</a></td>
+        <td>公式・別タブ</td>
+      </tr>
+      <tr data-key="odekake-net" data-cat="jr" data-order="7">
+        <td>走行位置</td>
+        <td>JR西日本おでかけネット<span class="badge badge-normal">通常</span></td>
+        <td>列車在線位置・運行状況</td>
+        <td><a href="https://www.jr-odekake.net/" target="_blank" rel="noopener noreferrer">おでかけネット</a></td>
+        <td>在線位置確認</td>
+      </tr>
+    </tbody>
+  </table>
 
-  <!-- 更新履歴タブ -->
-  <div id="tab-history" style="display:none;">
-    <table>
-      <thead>
-        <tr>
-          <th>バージョン</th>
-          <th>日付</th>
-          <th>更新内容</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <td>v1.0.0</td>
-          <td>2026/12/03</td>
-          <td>公開開始しました。</td>
-        </tr>
-        <tr>
-          <td>v1.0.1</td>
-          <td>2026/12/03</td>
-          <td>利用しやすくなりました</td>
-        </tr>
-        <tr>
-          <td>v2.0.0</td>
-          <td>2026/12/03</td>
-          <td>気象庁アラート表示と、状況に応じた並び替えを追加しました。</td>
-        </tr>
-        <tr>
-          <td>v2.1.0</td>
-          <td>2026/12/03</td>
-          <td>1ファイルにまとめて使いやすくしました。</td>
-        </tr>
-      </tbody>
-    </table>
-  </div>
-
-  <!-- 他のサイトタブ -->
-  <div id="tab-others" style="display:none;">
-    <table>
-      <thead>
-        <tr>
-          <th>サイト名</th>
-          <th>内容・概要</th>
-          <th>リンク</th>
-          <th>備考</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <td>総合サーバー時計</td>
-          <td>サーバー時刻・応答時間の確認サイト</td>
-          <td><a href="https://arare02t.github.io/global-server-time/" target="_blank" rel="noopener noreferrer">開く</a></td>
-          <td>別タブ</td>
-        </tr>
-      </tbody>
-    </table>
-  </div>
+  <div class="meta" id="status-meta">運行状況データ：読み込み中...</div>
 
   <script>
-    let currentTab = 'home';
-
-    // 必要に応じて手動で状態を書き換えられる設定（'normal' | 'weather' | 'disruption'）
-    const MANUAL_OVERRIDES = {
-      weatherAlert: {
-        active: false,
-        level: 'none', // 'none' | 'advisory' | 'warning'
-        title: '',
-        detail: '',
-        updatedAt: ''
-      },
-      companies: {
-        'jr-central-zairaisen': { state: 'normal', note: '' },
-        'shinkansen': { state: 'normal', note: '' },
-        'meitetsu': { state: 'normal', note: '' },
-        'meitetsu-bus': { state: 'normal', note: '' },
-        'gifu-bus': { state: 'normal', note: '' },
-        'jr-west': { state: 'normal', note: '' },
-        'odekake-net': { state: 'normal', note: '' }
-      }
+    let currentCat = 'all';
+    const statePriority = {
+      disruption: 0,
+      weather: 1,
+      normal: 2
     };
 
-    // 対象エリア（岐阜県・愛知県）の気象庁コード
-    const TARGET_PREFS = [
-      { code: '210000', name: '岐阜県' },
-      { code: '230000', name: '愛知県' }
-    ];
-
-    let currentStatus = structuredClone ? structuredClone(MANUAL_OVERRIDES) : JSON.parse(JSON.stringify(MANUAL_OVERRIDES));
-
-    function selectTab(tabName, btn) {
-      currentTab = tabName;
+    function selectTab(cat, btn) {
+      currentCat = cat;
       document.querySelectorAll('#tabs button').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
-
-      document.getElementById('tab-home').style.display = tabName === 'home' ? 'block' : 'none';
-      document.getElementById('tab-history').style.display = tabName === 'history' ? 'block' : 'none';
-      document.getElementById('tab-others').style.display = tabName === 'others' ? 'block' : 'none';
-      document.getElementById('search-wrap').style.display = tabName === 'home' ? 'block' : 'none';
-
-      if (tabName === 'home') {
-        renderHome();
-      }
+      render();
     }
 
-    function getPriorityScore(state) {
-      if (state === 'disruption') return 30;
-      if (state === 'weather') return 20;
-      return 10;
-    }
+    function applyStatusData(data) {
+      if (!data) return;
 
-    function renderWeatherAlert() {
-      const box = document.getElementById('weather-alert');
-      const textEl = document.getElementById('weather-alert-text');
-      const metaEl = document.getElementById('weather-alert-meta');
-      const wa = currentStatus.weatherAlert || {};
-
-      if (!wa.active || !wa.title) {
-        box.style.display = 'none';
-        box.classList.remove('is-warning');
-        return;
+      const alertEl = document.getElementById('weather-alert');
+      if (data.weatherAlert && data.weatherAlert.active) {
+        alertEl.style.display = 'block';
+        alertEl.className = 'weather-alert' + (data.weatherAlert.level === 'warning' ? ' warning' : '');
+        alertEl.textContent = `【気象情報】${data.weatherAlert.title}（${data.weatherAlert.detail}）`;
+      } else {
+        alertEl.style.display = 'none';
       }
 
-      box.style.display = 'block';
-      box.classList.toggle('is-warning', wa.level === 'warning');
-      textEl.innerHTML = `<strong>気象庁アラート：</strong>${escapeHtml(wa.title)}`;
-
-      const parts = [];
-      if (wa.detail) parts.push(wa.detail);
-      if (wa.updatedAt) parts.push(`更新: ${wa.updatedAt}`);
-      metaEl.textContent = parts.join(' / ');
-    }
-
-    function applyCompanyBadgesAndSort() {
-      const tbody = document.getElementById('home-body');
-      const rows = Array.from(tbody.querySelectorAll('tr[data-company]'));
-      const companies = currentStatus.companies || {};
+      const tbody = document.getElementById('portal-body');
+      const rows = Array.from(tbody.querySelectorAll('tr[data-key]'));
+      const companies = data.companies || {};
 
       rows.forEach(tr => {
-        const key = tr.getAttribute('data-company');
+        const key = tr.dataset.key;
         const info = companies[key] || { state: 'normal', note: '' };
         const state = info.state || 'normal';
-        const score = getPriorityScore(state);
+        tr.dataset.state = state;
+        tr.classList.toggle('is-disruption', state === 'disruption');
 
-        tr.dataset.priority = String(score);
-        tr.classList.remove('is-alert-row', 'is-disruption-row');
-        if (state === 'disruption') tr.classList.add('is-disruption-row');
-        if (state === 'weather') tr.classList.add('is-alert-row');
-
-        const nameCell = tr.cells[1];
-        if (nameCell) {
-          let badge = nameCell.querySelector('.badge');
-          if (!badge) {
-            badge = document.createElement('span');
-            badge.className = 'badge';
-            nameCell.appendChild(badge);
-          }
+        const badge = tr.querySelector('.badge');
+        if (badge) {
+          badge.className = 'badge';
           if (state === 'disruption') {
-            badge.className = 'badge badge-disruption';
-            badge.textContent = info.note ? `運行情報: ${info.note}` : '運行情報';
+            badge.classList.add('badge-disruption');
+            badge.textContent = info.note || '遅延';
           } else if (state === 'weather') {
-            badge.className = 'badge badge-weather';
-            badge.textContent = info.note ? `気象注意: ${info.note}` : '気象関連';
+            badge.classList.add('badge-weather');
+            badge.textContent = info.note || '気象影響';
           } else {
-            badge.className = 'badge badge-normal';
+            badge.classList.add('badge-normal');
             badge.textContent = '通常';
           }
         }
       });
 
       rows.sort((a, b) => {
-        const pDiff = Number(b.dataset.priority || 10) - Number(a.dataset.priority || 10);
-        if (pDiff !== 0) return pDiff;
-        return Number(a.dataset.order || 0) - Number(b.dataset.order || 0);
+        const pa = statePriority[a.dataset.state || 'normal'] ?? 2;
+        const pb = statePriority[b.dataset.state || 'normal'] ?? 2;
+        if (pa !== pb) return pa - pb;
+        return Number(a.dataset.order || 99) - Number(b.dataset.order || 99);
       });
 
       rows.forEach(tr => tbody.appendChild(tr));
+
+      const metaEl = document.getElementById('status-meta');
+      if (data.weatherAlert && data.weatherAlert.updatedAt) {
+        metaEl.textContent = `最終更新：${data.weatherAlert.updatedAt}`;
+      } else {
+        metaEl.textContent = '運行状況データ反映済み';
+      }
     }
 
-    function renderHome() {
-      renderWeatherAlert();
-      applyCompanyBadgesAndSort();
-
+    function render() {
       const q = document.getElementById('search-input').value.trim().toLowerCase();
-      const tbody = document.getElementById('home-body');
-      const rows = Array.from(tbody.querySelectorAll('tr:not(.empty-row)'));
+      const tbody = document.getElementById('portal-body');
+      const rows = Array.from(tbody.querySelectorAll('tr[data-key]'));
       let visible = 0;
 
       rows.forEach(tr => {
+        const matchCat = currentCat === 'all' || tr.dataset.cat === currentCat;
         const matchText = !q || tr.textContent.toLowerCase().includes(q);
-        tr.style.display = matchText ? '' : 'none';
-        if (matchText) visible++;
+        const show = matchCat && matchText;
+        tr.style.display = show ? '' : 'none';
+        if (show) visible++;
       });
 
       let emptyRow = tbody.querySelector('tr.empty-row');
@@ -428,91 +303,19 @@
       }
     }
 
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
+    async function loadStatus() {
+      try {
+        const res = await fetch(`./status.json?t=${Date.now()}`, { cache: 'no-store' });
+        if (!res.ok) throw new Error('status.json not found');
+        const data = await res.json();
+        applyStatusData(data);
+      } catch {
+        document.getElementById('status-meta').textContent = '運行状況データを取得できませんでした';
+      }
+      render();
     }
 
-    function extractAlertNamesFromJma(json) {
-      const names = new Set();
-      if (!Array.isArray(json)) return [];
-
-      function walk(node) {
-        if (!node || typeof node !== 'object') return;
-        if (Array.isArray(node)) {
-          node.forEach(walk);
-          return;
-        }
-        if (typeof node.kind === 'string' && (node.kind.includes('警報') || node.kind.includes('注意報'))) {
-          if (!node.status || node.status !== '解除') {
-            names.add(node.kind);
-          }
-        }
-        Object.values(node).forEach(walk);
-      }
-
-      walk(json);
-      return Array.from(names);
-    }
-
-    async function fetchJmaWarnings() {
-      if (MANUAL_OVERRIDES.weatherAlert.active) {
-        return;
-      }
-
-      const foundAlerts = [];
-      let hasWarning = false;
-
-      for (const pref of TARGET_PREFS) {
-        try {
-          const url = `https://www.jma.go.jp/bosai/warning/data/warning/${pref.code}.json?t=${Date.now()}`;
-          const res = await fetch(url, { cache: 'no-store' });
-          if (!res.ok) continue;
-          const data = await res.json();
-          const kinds = extractAlertNamesFromJma(data);
-          if (kinds.length > 0) {
-            foundAlerts.push(`${pref.name}：${kinds.join('・')}`);
-            if (kinds.some(k => k.includes('警報'))) {
-              hasWarning = true;
-            }
-          }
-        } catch (_) {
-          // 通信エラーやブロック時は安全にスキップ
-        }
-      }
-
-      if (foundAlerts.length > 0) {
-        currentStatus.weatherAlert = {
-          active: true,
-          level: hasWarning ? 'warning' : 'advisory',
-          title: foundAlerts.join(' / '),
-          detail: '交通機関への影響にご注意ください',
-          updatedAt: new Date().toTimeString().slice(0, 8)
-        };
-
-        const weatherAffected = ['jr-central-zairaisen', 'shinkansen', 'meitetsu', 'meitetsu-bus', 'gifu-bus'];
-        weatherAffected.forEach(key => {
-          const cur = currentStatus.companies[key];
-          if (!cur || cur.state === 'normal') {
-            currentStatus.companies[key] = {
-              state: 'weather',
-              note: hasWarning ? '気象警報' : '気象注意報'
-            };
-          }
-        });
-      }
-    }
-
-    async function initPortal() {
-      renderHome();
-      await fetchJmaWarnings();
-      renderHome();
-    }
-
-    initPortal();
+    loadStatus();
   </script>
 </body>
 </html>
