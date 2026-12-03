@@ -4,7 +4,7 @@
     "level": "none",
     "title": "",
     "detail": "",
-    "updatedAt": "2026-12-03 23:11:30 JST"
+    "updatedAt": "2026-12-03 23:55:45 JST"
   },
   "companies": {
     "jr-central-zairaisen": {
@@ -32,14 +32,6 @@
       "note": "遅延"
     },
     "odekake-net": {
-      "state": "normal",
-      "note": ""
-    },
-    "kintetsu": {
-      "state": "normal",
-      "note": ""
-    },
-    "nagoya-subway": {
       "state": "normal",
       "note": ""
     }
