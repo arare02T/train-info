@@ -124,16 +124,34 @@
       color: #b91c1c;
       border: 1px solid #fca5a5;
     }
+    .badge-transfer {
+      background: #dcfce7;
+      color: #15803d;
+      border: 1px solid #86efac;
+    }
     .badge-weather {
       background: #fef3c7;
       color: #92400e;
       border: 1px solid #fcd34d;
+    }
+    .ver-badge {
+      display: inline-block;
+      padding: 2px 8px;
+      font-size: 0.8rem;
+      font-weight: bold;
+      border-radius: 4px;
+      background: #dcfce7;
+      color: #15803d;
+      border: 1px solid #86efac;
     }
     tr.is-delay td {
       background: #fffbeb;
     }
     tr.is-suspend td {
       background: #fffafa;
+    }
+    tr.is-transfer td {
+      background: #f0fdf4;
     }
     .panel {
       display: none;
@@ -255,27 +273,32 @@
       </thead>
       <tbody>
         <tr>
-          <td>v3.0.0</td>
+          <td><span class="ver-badge">v3.1.0</span></td>
+          <td>2026/12/03</td>
+          <td>自動更新スケジュールを5分間隔（*/5 * * * *）へ変更。名鉄の404／EM側「運行情報はありません」による自動平常復帰と振替輸送判定を追加し、振替輸送とバージョン表記を緑色に表示。</td>
+        </tr>
+        <tr>
+          <td><span class="ver-badge">v3.0.0</span></td>
           <td>2026/12/03</td>
           <td>「ホーム / 更新履歴 / 他のサイト」タブと乗り物別フィルターを両立。遅延＝黄色、運転見合わせ＝赤のバッジ色分けと上部自動並び替えを反映。名鉄リンクを運行情報トップに更新。</td>
         </tr>
         <tr>
-          <td>v2.1.0</td>
+          <td><span class="ver-badge">v2.1.0</span></td>
           <td>2026/12/03</td>
           <td>運行情報・気象アラート連動の自動表示・自動並び替えを整理。</td>
         </tr>
         <tr>
-          <td>v2.0.0</td>
+          <td><span class="ver-badge">v2.0.0</span></td>
           <td>2026/12/03</td>
           <td>気象庁アラートの最上部表示と、運行情報・関連アラートが出た会社の自動並び替え（＋バッジ表示）を追加。</td>
         </tr>
         <tr>
-          <td>v1.0.1</td>
+          <td><span class="ver-badge">v1.0.1</span></td>
           <td>2026/12/03</td>
           <td>利用しやすくなりました。各社運行情報リンクを調整。</td>
         </tr>
         <tr>
-          <td>v1.0.0</td>
+          <td><span class="ver-badge">v1.0.0</span></td>
           <td>2026/12/03</td>
           <td>運行情報ポータルを公開開始しました。</td>
         </tr>
@@ -312,14 +335,18 @@
     const rankPriority = {
       suspend: 0,
       delay: 1,
-      weather: 2,
-      normal: 3
+      transfer: 2,
+      weather: 3,
+      normal: 4
     };
 
     function classifyBadge(state, note) {
       const text = (note || '').trim();
       if (text.includes('見合わせ') || text.includes('見合せ') || text === '運休') {
         return { rank: 'suspend', cls: 'badge-suspend', label: text || '運転見合わせ' };
+      }
+      if (text.includes('振替')) {
+        return { rank: 'transfer', cls: 'badge-transfer', label: text || '振替輸送あり' };
       }
       if (state === 'disruption') {
         return { rank: 'delay', cls: 'badge-delay', label: text || '遅延' };
@@ -370,6 +397,7 @@
         tr.dataset.rank = badgeInfo.rank;
         tr.classList.toggle('is-delay', badgeInfo.rank === 'delay');
         tr.classList.toggle('is-suspend', badgeInfo.rank === 'suspend');
+        tr.classList.toggle('is-transfer', badgeInfo.rank === 'transfer');
 
         const badge = tr.querySelector('.badge');
         if (badge) {
@@ -379,8 +407,8 @@
       });
 
       rows.sort((a, b) => {
-        const pa = rankPriority[a.dataset.rank || 'normal'] ?? 3;
-        const pb = rankPriority[b.dataset.rank || 'normal'] ?? 3;
+        const pa = rankPriority[a.dataset.rank || 'normal'] ?? 4;
+        const pb = rankPriority[b.dataset.rank || 'normal'] ?? 4;
         if (pa !== pb) return pa - pb;
         return Number(a.dataset.order || 99) - Number(b.dataset.order || 99);
       });
