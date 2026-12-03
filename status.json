@@ -1,0 +1,39 @@
+{
+  "weatherAlert": {
+    "active": false,
+    "level": "none",
+    "title": "",
+    "detail": "",
+    "updatedAt": "2026-12-03 22:31:15 JST"
+  },
+  "companies": {
+    "jr-central-zairaisen": {
+      "state": "normal",
+      "note": ""
+    },
+    "shinkansen": {
+      "state": "normal",
+      "note": ""
+    },
+    "meitetsu": {
+      "state": "disruption",
+      "note": "遅延"
+    },
+    "meitetsu-bus": {
+      "state": "normal",
+      "note": ""
+    },
+    "gifu-bus": {
+      "state": "normal",
+      "note": ""
+    },
+    "jr-west": {
+      "state": "disruption",
+      "note": "遅延"
+    },
+    "odekake-net": {
+      "state": "normal",
+      "note": ""
+    }
+  }
+}
