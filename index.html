@@ -214,3 +214,38 @@
 
       document.getElementById('tab-home').style.display = tabName === 'home' ? 'block' : 'none';
       document.getElementById('tab-history').style.display = tabName === 'history' ? 'block' : 'none';
+      document.getElementById('tab-others').style.display = tabName === 'others' ? 'block' : 'none';
+      document.getElementById('search-wrap').style.display = tabName === 'home' ? 'block' : 'none';
+
+      if (tabName === 'home') {
+        renderHome();
+      }
+    }
+
+    function renderHome() {
+      const q = document.getElementById('search-input').value.trim().toLowerCase();
+      const tbody = document.getElementById('home-body');
+      const rows = Array.from(tbody.querySelectorAll('tr:not(.empty-row)'));
+      let visible = 0;
+
+      rows.forEach(tr => {
+        const matchText = !q || tr.textContent.toLowerCase().includes(q);
+        tr.style.display = matchText ? '' : 'none';
+        if (matchText) visible++;
+      });
+
+      let emptyRow = tbody.querySelector('tr.empty-row');
+      if (visible === 0) {
+        if (!emptyRow) {
+          emptyRow = document.createElement('tr');
+          emptyRow.className = 'empty-row';
+          emptyRow.innerHTML = '<td colspan="5" class="empty">該当する運行情報はありません。</td>';
+          tbody.appendChild(emptyRow);
+        }
+      } else if (emptyRow) {
+        emptyRow.remove();
+      }
+    }
+  </script>
+</body>
+</html>
