@@ -15,7 +15,7 @@
       max-width: 820px;
       margin: 0 auto;
     }
-    /* 気象庁アラート枠（一番上） */
+    /* 一番上：気象庁アラート枠 */
     .weather-alert {
       display: none;
       margin-bottom: 12px;
@@ -247,7 +247,12 @@
         <tr>
           <td>v2.0.0</td>
           <td>2026/12/03</td>
-          <td>気象庁アラートの最上部表示と、運行情報・関連アラートが出た会社の自動並び替えを追加しました。</td>
+          <td>気象庁アラート表示と、状況に応じた並び替えを追加しました。</td>
+        </tr>
+        <tr>
+          <td>v2.1.0</td>
+          <td>2026/12/03</td>
+          <td>1ファイルにまとめて使いやすくしました。</td>
         </tr>
       </tbody>
     </table>
@@ -278,8 +283,8 @@
   <script>
     let currentTab = 'home';
 
-    // 初期状態（status.json が無い場合や取得できない場合のフォールバック）
-    const DEFAULT_STATUS = {
+    // 必要に応じて手動で状態を書き換えられる設定（'normal' | 'weather' | 'disruption'）
+    const MANUAL_OVERRIDES = {
       weatherAlert: {
         active: false,
         level: 'none', // 'none' | 'advisory' | 'warning'
@@ -298,7 +303,13 @@
       }
     };
 
-    let currentStatus = structuredClone ? structuredClone(DEFAULT_STATUS) : JSON.parse(JSON.stringify(DEFAULT_STATUS));
+    // 対象エリア（岐阜県・愛知県）の気象庁コード
+    const TARGET_PREFS = [
+      { code: '210000', name: '岐阜県' },
+      { code: '230000', name: '愛知県' }
+    ];
+
+    let currentStatus = structuredClone ? structuredClone(MANUAL_OVERRIDES) : JSON.parse(JSON.stringify(MANUAL_OVERRIDES));
 
     function selectTab(tabName, btn) {
       currentTab = tabName;
@@ -316,10 +327,9 @@
     }
 
     function getPriorityScore(state) {
-      // 数字が大きいほど一番上に来る
-      if (state === 'disruption') return 30; // 運行情報あり
-      if (state === 'weather') return 20;    // 気象警報・注意報関連
-      return 10;                             // 通常
+      if (state === 'disruption') return 30;
+      if (state === 'weather') return 20;
+      return 10;
     }
 
     function renderWeatherAlert() {
@@ -360,7 +370,6 @@
         if (state === 'disruption') tr.classList.add('is-disruption-row');
         if (state === 'weather') tr.classList.add('is-alert-row');
 
-        // 2列目（会社・サイト名）に状態バッジを反映
         const nameCell = tr.cells[1];
         if (nameCell) {
           let badge = nameCell.querySelector('.badge');
@@ -382,7 +391,6 @@
         }
       });
 
-      // 優先度が高い順 → 元の並び順
       rows.sort((a, b) => {
         const pDiff = Number(b.dataset.priority || 10) - Number(a.dataset.priority || 10);
         if (pDiff !== 0) return pDiff;
@@ -428,25 +436,83 @@
         .replace(/"/g, '&quot;');
     }
 
-    async function loadStatusJson() {
-      try {
-        const res = await fetch('./status.json', { cache: 'no-store' });
-        if (!res.ok) return;
-        const data = await res.json();
-        currentStatus = {
-          weatherAlert: { ...DEFAULT_STATUS.weatherAlert, ...(data.weatherAlert || {}) },
-          companies: { ...DEFAULT_STATUS.companies, ...(data.companies || {}) }
+    function extractAlertNamesFromJma(json) {
+      const names = new Set();
+      if (!Array.isArray(json)) return [];
+
+      function walk(node) {
+        if (!node || typeof node !== 'object') return;
+        if (Array.isArray(node)) {
+          node.forEach(walk);
+          return;
+        }
+        if (typeof node.kind === 'string' && (node.kind.includes('警報') || node.kind.includes('注意報'))) {
+          if (!node.status || node.status !== '解除') {
+            names.add(node.kind);
+          }
+        }
+        Object.values(node).forEach(walk);
+      }
+
+      walk(json);
+      return Array.from(names);
+    }
+
+    async function fetchJmaWarnings() {
+      if (MANUAL_OVERRIDES.weatherAlert.active) {
+        return;
+      }
+
+      const foundAlerts = [];
+      let hasWarning = false;
+
+      for (const pref of TARGET_PREFS) {
+        try {
+          const url = `https://www.jma.go.jp/bosai/warning/data/warning/${pref.code}.json?t=${Date.now()}`;
+          const res = await fetch(url, { cache: 'no-store' });
+          if (!res.ok) continue;
+          const data = await res.json();
+          const kinds = extractAlertNamesFromJma(data);
+          if (kinds.length > 0) {
+            foundAlerts.push(`${pref.name}：${kinds.join('・')}`);
+            if (kinds.some(k => k.includes('警報'))) {
+              hasWarning = true;
+            }
+          }
+        } catch (_) {
+          // 通信エラーやブロック時は安全にスキップ
+        }
+      }
+
+      if (foundAlerts.length > 0) {
+        currentStatus.weatherAlert = {
+          active: true,
+          level: hasWarning ? 'warning' : 'advisory',
+          title: foundAlerts.join(' / '),
+          detail: '交通機関への影響にご注意ください',
+          updatedAt: new Date().toTimeString().slice(0, 8)
         };
-      } catch (_) {
-        // status.json が未配置でも通常表示で動くようにする
-      } finally {
-        renderHome();
+
+        const weatherAffected = ['jr-central-zairaisen', 'shinkansen', 'meitetsu', 'meitetsu-bus', 'gifu-bus'];
+        weatherAffected.forEach(key => {
+          const cur = currentStatus.companies[key];
+          if (!cur || cur.state === 'normal') {
+            currentStatus.companies[key] = {
+              state: 'weather',
+              note: hasWarning ? '気象警報' : '気象注意報'
+            };
+          }
+        });
       }
     }
 
-    // 初期描画＆外部status.json読み込み
-    renderHome();
-    loadStatusJson();
+    async function initPortal() {
+      renderHome();
+      await fetchJmaWarnings();
+      renderHome();
+    }
+
+    initPortal();
   </script>
 </body>
 </html>
