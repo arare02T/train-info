@@ -108,21 +108,21 @@
           <td>JR（在来）</td>
           <td>JR東海(在来)</td>
           <td>東海エリア在来線</td>
-          <td><a href="https://traininfo.jr-central.co.jp/" target="_blank" rel="noopener noreferrer">運行状況</a></td>
+          <td><a href="https://traininfo.jr-central.co.jp/zairaisen/" target="_blank" rel="noopener noreferrer">在来線 運行情報</a></td>
           <td>公式・別タブ</td>
         </tr>
         <tr>
           <td>新幹線</td>
           <td>JR東海道新幹線</td>
           <td>東京〜新大阪</td>
-          <td><a href="https://traininfo.jr-central.co.jp/" target="_blank" rel="noopener noreferrer">運行状況</a></td>
+          <td><a href="https://traininfo.jr-central.co.jp/shinkansen/pc/ja/index.html" target="_blank" rel="noopener noreferrer">新幹線 運行状況</a></td>
           <td>公式・別タブ</td>
         </tr>
         <tr>
           <td>私鉄</td>
           <td>名鉄</td>
           <td>愛知・岐阜ほか名鉄各線</td>
-          <td><a href="https://www.meitetsu.co.jp/train/unten/" target="_blank" rel="noopener noreferrer">運行情報</a></td>
+          <td><a href="https://top.meitetsu.co.jp/em/ryokaku/format3.html" target="_blank" rel="noopener noreferrer">運行情報</a></td>
           <td>公式・別タブ</td>
         </tr>
         <tr>
@@ -135,22 +135,22 @@
         <tr>
           <td>バス</td>
           <td>岐阜バス</td>
-          <td>岐阜市・西濃・中濃ほか路線バス</td>
-          <td><a href="https://www.gifubus.co.jp/" target="_blank" rel="noopener noreferrer">公式サイト</a></td>
-          <td>運行情報確認</td>
+          <td>岐阜市・西濃・中濃ほか路線バス・接近案内</td>
+          <td><a href="https://navi.gifu-bus.com/" target="_blank" rel="noopener noreferrer">バス案内・運行情報</a></td>
+          <td>公式・別タブ</td>
         </tr>
         <tr>
           <td>JR（在来）</td>
           <td>JR西日本</td>
           <td>近畿・中国・北陸ほか在来線</td>
-          <td><a href="https://www.train-guide.westjr.co.jp/" target="_blank" rel="noopener noreferrer">運行情報</a></td>
+          <td><a href="https://trafficinfo.westjr.co.jp/" target="_blank" rel="noopener noreferrer">運行情報</a></td>
           <td>公式・別タブ</td>
         </tr>
         <tr>
           <td>走行位置</td>
           <td>JR西日本おでかけネット</td>
           <td>列車在線位置・運行状況</td>
-          <td><a href="https://www.train-guide.westjr.co.jp/" target="_blank" rel="noopener noreferrer">おでかけネット</a></td>
+          <td><a href="https://www.jr-odekake.net/" target="_blank" rel="noopener noreferrer">おでかけネット</a></td>
           <td>在線位置確認</td>
         </tr>
       </tbody>
@@ -172,6 +172,11 @@
           <td>v1.0.0</td>
           <td>2026/12/03</td>
           <td>公開開始しました。</td>
+        </tr>
+        <tr>
+          <td>v1.0.1</td>
+          <td>2026/12/03</td>
+          <td>利用しやすくなりました</td>
         </tr>
       </tbody>
     </table>
@@ -209,38 +214,3 @@
 
       document.getElementById('tab-home').style.display = tabName === 'home' ? 'block' : 'none';
       document.getElementById('tab-history').style.display = tabName === 'history' ? 'block' : 'none';
-      document.getElementById('tab-others').style.display = tabName === 'others' ? 'block' : 'none';
-      document.getElementById('search-wrap').style.display = tabName === 'home' ? 'block' : 'none';
-
-      if (tabName === 'home') {
-        renderHome();
-      }
-    }
-
-    function renderHome() {
-      const q = document.getElementById('search-input').value.trim().toLowerCase();
-      const tbody = document.getElementById('home-body');
-      const rows = Array.from(tbody.querySelectorAll('tr:not(.empty-row)'));
-      let visible = 0;
-
-      rows.forEach(tr => {
-        const matchText = !q || tr.textContent.toLowerCase().includes(q);
-        tr.style.display = matchText ? '' : 'none';
-        if (matchText) visible++;
-      });
-
-      let emptyRow = tbody.querySelector('tr.empty-row');
-      if (visible === 0) {
-        if (!emptyRow) {
-          emptyRow = document.createElement('tr');
-          emptyRow.className = 'empty-row';
-          emptyRow.innerHTML = '<td colspan="5" class="empty">該当する運行情報はありません。</td>';
-          tbody.appendChild(emptyRow);
-        }
-      } else if (emptyRow) {
-        emptyRow.remove();
-      }
-    }
-  </script>
-</body>
-</html>
