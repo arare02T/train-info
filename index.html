@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex, nofollow">
-  <title>運行情報ポータル</title>
+  <title>運行情報ポータル v3.0.0</title>
   <style>
     * { box-sizing: border-box; }
     body {
@@ -21,6 +21,12 @@
       padding-bottom: 8px;
       margin-top: 0;
     }
+    .ver-label {
+      font-size: 0.85rem;
+      font-weight: normal;
+      color: #555;
+      margin-left: 6px;
+    }
     .weather-alert {
       display: none;
       margin-bottom: 12px;
@@ -36,6 +42,39 @@
       background: #fee2e2;
       color: #7f1d1d;
     }
+    .main-tabs, .cat-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-bottom: 12px;
+    }
+    .main-tabs button {
+      padding: 8px 16px;
+      border: 1px solid #ccc;
+      background: #f5f5f5;
+      color: #111;
+      cursor: pointer;
+    }
+    .main-tabs button.active {
+      background: #fff;
+      font-weight: bold;
+      border-bottom: 2px solid #111;
+    }
+    .cat-tabs button {
+      padding: 6px 12px;
+      border: 1px solid #d1d5db;
+      background: #f9fafb;
+      color: #111;
+      font-size: 0.85rem;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    .cat-tabs button.active {
+      background: #111827;
+      color: #fff;
+      border-color: #111827;
+      font-weight: bold;
+    }
     .search-wrap {
       margin-bottom: 12px;
     }
@@ -45,24 +84,6 @@
       font-size: 0.95rem;
       border: 1px solid #ccc;
       border-radius: 4px;
-    }
-    .tabs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 4px;
-      margin-bottom: 12px;
-    }
-    .tabs button {
-      padding: 8px 14px;
-      border: 1px solid #ccc;
-      background: #f5f5f5;
-      color: #111;
-      cursor: pointer;
-    }
-    .tabs button.active {
-      background: #fff;
-      font-weight: bold;
-      border-bottom: 2px solid #111;
     }
     table {
       width: 100%;
@@ -120,6 +141,12 @@
     tr.is-suspend td {
       background: #fffafa;
     }
+    .panel {
+      display: none;
+    }
+    .panel.active {
+      display: block;
+    }
     .empty {
       text-align: center;
       color: #666;
@@ -133,88 +160,179 @@
   </style>
 </head>
 <body>
-  <h1>運行情報ポータル</h1>
+  <h1>運行情報ポータル<span class="ver-label">v3.0.0</span></h1>
 
   <div id="weather-alert" class="weather-alert"></div>
 
-  <div class="search-wrap">
-    <input type="search" id="search-input" placeholder="路線・会社・エリアで検索（例：JR東海、新幹線、名鉄、岐阜バス）" oninput="render()">
+  <div class="main-tabs" id="main-tabs">
+    <button class="active" data-page="home" onclick="selectPage('home', this)">ホーム</button>
+    <button data-page="history" onclick="selectPage('history', this)">更新履歴</button>
+    <button data-page="other" onclick="selectPage('other', this)">他のサイト</button>
   </div>
 
-  <div class="tabs" id="tabs">
-    <button class="active" data-cat="all" onclick="selectTab('all', this)">すべて</button>
-    <button data-cat="jr" onclick="selectTab('jr', this)">JR・新幹線</button>
-    <button data-cat="rail" onclick="selectTab('rail', this)">私鉄</button>
-    <button data-cat="bus" onclick="selectTab('bus', this)">バス</button>
+  <!-- ホーム -->
+  <div id="page-home" class="panel active">
+    <div class="search-wrap">
+      <input type="search" id="search-input" placeholder="路線・会社・エリアで検索（例：JR東海、新幹線、名鉄、岐阜バス）" oninput="render()">
+    </div>
+
+    <div class="cat-tabs" id="cat-tabs">
+      <button class="active" data-cat="all" onclick="selectCat('all', this)">すべて</button>
+      <button data-cat="jr" onclick="selectCat('jr', this)">JR・新幹線</button>
+      <button data-cat="rail" onclick="selectCat('rail', this)">私鉄</button>
+      <button data-cat="bus" onclick="selectCat('bus', this)">バス</button>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>区分</th>
+          <th>サイト・会社名</th>
+          <th>対象エリア・内容</th>
+          <th>リンク</th>
+          <th>備考</th>
+        </tr>
+      </thead>
+      <tbody id="portal-body">
+        <tr data-key="jr-central-zairaisen" data-cat="jr" data-order="1">
+          <td>JR（在来線）</td>
+          <td>JR東海（在来）<span class="badge badge-normal">通常</span></td>
+          <td>東海エリア在来線</td>
+          <td><a href="https://traininfo.jr-central.co.jp/zairaisen/" target="_blank" rel="noopener noreferrer">運行状況</a></td>
+          <td>公式・別タブ</td>
+        </tr>
+        <tr data-key="shinkansen" data-cat="jr" data-order="2">
+          <td>新幹線</td>
+          <td>JR東海道新幹線<span class="badge badge-normal">通常</span></td>
+          <td>東京〜新大阪</td>
+          <td><a href="https://traininfo.jr-central.co.jp/" target="_blank" rel="noopener noreferrer">運行状況</a></td>
+          <td>公式・別タブ</td>
+        </tr>
+        <tr data-key="meitetsu" data-cat="rail" data-order="3">
+          <td>私鉄</td>
+          <td>名鉄<span class="badge badge-normal">通常</span></td>
+          <td>愛知・岐阜ほか名鉄各線</td>
+          <td><a href="https://top.meitetsu.co.jp/em/ryokaku/format3.html" target="_blank" rel="noopener noreferrer">運行情報</a></td>
+          <td>公式・別タブ</td>
+        </tr>
+        <tr data-key="meitetsu-bus" data-cat="bus" data-order="4">
+          <td>バス</td>
+          <td>名鉄バス<span class="badge badge-normal">通常</span></td>
+          <td>路線バス・高速バス</td>
+          <td><a href="https://www.meitetsu-bus.co.jp/info/" target="_blank" rel="noopener noreferrer">運行情報</a></td>
+          <td>公式・別タブ</td>
+        </tr>
+        <tr data-key="gifu-bus" data-cat="bus" data-order="5">
+          <td>バス</td>
+          <td>岐阜バス<span class="badge badge-normal">通常</span></td>
+          <td>岐阜市・西濃・中濃ほか路線バス</td>
+          <td><a href="https://www.gifubus.co.jp/" target="_blank" rel="noopener noreferrer">公式サイト</a></td>
+          <td>運行情報確認</td>
+        </tr>
+        <tr data-key="jr-west" data-cat="jr" data-order="6">
+          <td>JR（在来線）</td>
+          <td>JR西日本<span class="badge badge-normal">通常</span></td>
+          <td>近畿・中国・北陸ほか在来線</td>
+          <td><a href="https://trafficinfo.westjr.co.jp/" target="_blank" rel="noopener noreferrer">運行情報・走行位置</a></td>
+          <td>公式・別タブ</td>
+        </tr>
+        <tr data-key="odekake-net" data-cat="jr" data-order="7">
+          <td>走行位置</td>
+          <td>JR西日本おでかけネット<span class="badge badge-normal">通常</span></td>
+          <td>列車在線位置・運行状況</td>
+          <td><a href="https://www.jr-odekake.net/" target="_blank" rel="noopener noreferrer">おでかけネット</a></td>
+          <td>在線位置確認</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="meta" id="status-meta">運行状況データ：読み込み中...</div>
   </div>
 
-  <table>
-    <thead>
-      <tr>
-        <th>区分</th>
-        <th>サイト・会社名</th>
-        <th>対象エリア・内容</th>
-        <th>リンク</th>
-        <th>備考</th>
-      </tr>
-    </thead>
-    <tbody id="portal-body">
-      <tr data-key="jr-central-zairaisen" data-cat="jr" data-order="1">
-        <td>JR（在来線）</td>
-        <td>JR東海（在来）<span class="badge badge-normal">通常</span></td>
-        <td>東海エリア在来線</td>
-        <td><a href="https://traininfo.jr-central.co.jp/zairaisen/" target="_blank" rel="noopener noreferrer">運行状況</a></td>
-        <td>公式・別タブ</td>
-      </tr>
-      <tr data-key="shinkansen" data-cat="jr" data-order="2">
-        <td>新幹線</td>
-        <td>JR東海道新幹線<span class="badge badge-normal">通常</span></td>
-        <td>東京〜新大阪</td>
-        <td><a href="https://traininfo.jr-central.co.jp/" target="_blank" rel="noopener noreferrer">運行状況</a></td>
-        <td>公式・別タブ</td>
-      </tr>
-      <tr data-key="meitetsu" data-cat="rail" data-order="3">
-        <td>私鉄</td>
-        <td>名鉄<span class="badge badge-normal">通常</span></td>
-        <td>愛知・岐阜ほか名鉄各線</td>
-        <td><a href="https://top.meitetsu.co.jp/em/ryokaku/format3.html" target="_blank" rel="noopener noreferrer">運行情報</a></td>
-        <td>公式・別タブ</td>
-      </tr>
-      <tr data-key="meitetsu-bus" data-cat="bus" data-order="4">
-        <td>バス</td>
-        <td>名鉄バス<span class="badge badge-normal">通常</span></td>
-        <td>路線バス・高速バス</td>
-        <td><a href="https://www.meitetsu-bus.co.jp/info/" target="_blank" rel="noopener noreferrer">運行情報</a></td>
-        <td>公式・別タブ</td>
-      </tr>
-      <tr data-key="gifu-bus" data-cat="bus" data-order="5">
-        <td>バス</td>
-        <td>岐阜バス<span class="badge badge-normal">通常</span></td>
-        <td>岐阜市・西濃・中濃ほか路線バス</td>
-        <td><a href="https://www.gifubus.co.jp/" target="_blank" rel="noopener noreferrer">公式サイト</a></td>
-        <td>運行情報確認</td>
-      </tr>
-      <tr data-key="jr-west" data-cat="jr" data-order="6">
-        <td>JR（在来線）</td>
-        <td>JR西日本<span class="badge badge-normal">通常</span></td>
-        <td>近畿・中国・北陸ほか在来線</td>
-        <td><a href="https://trafficinfo.westjr.co.jp/" target="_blank" rel="noopener noreferrer">運行情報・走行位置</a></td>
-        <td>公式・別タブ</td>
-      </tr>
-      <tr data-key="odekake-net" data-cat="jr" data-order="7">
-        <td>走行位置</td>
-        <td>JR西日本おでかけネット<span class="badge badge-normal">通常</span></td>
-        <td>列車在線位置・運行状況</td>
-        <td><a href="https://www.jr-odekake.net/" target="_blank" rel="noopener noreferrer">おでかけネット</a></td>
-        <td>在線位置確認</td>
-      </tr>
-    </tbody>
-  </table>
+  <!-- 更新履歴 -->
+  <div id="page-history" class="panel">
+    <table>
+      <thead>
+        <tr>
+          <th>バージョン</th>
+          <th>日付</th>
+          <th>更新内容</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>v3.0.0</td>
+          <td>2026/12/03</td>
+          <td>「ホーム / 更新履歴 / 他のサイト」タブと乗り物別フィルターを両立。遅延＝黄色、運転見合わせ＝赤のバッジ色分けと上部自動並び替えを反映。</td>
+        </tr>
+        <tr>
+          <td>v2.1.0</td>
+          <td>2026/12/03</td>
+          <td>運行情報・気象アラート連動の自動表示・自動並び替えを整理。</td>
+        </tr>
+        <tr>
+          <td>v2.0.0</td>
+          <td>2026/12/03</td>
+          <td>気象庁アラートの最上部表示と、運行情報・関連アラートが出た会社の自動並び替え（＋バッジ表示）を追加。</td>
+        </tr>
+        <tr>
+          <td>v1.0.1</td>
+          <td>2026/12/03</td>
+          <td>利用しやすくなりました。各社運行情報リンクを調整。</td>
+        </tr>
+        <tr>
+          <td>v1.0.0</td>
+          <td>2026/12/03</td>
+          <td>運行情報ポータルを公開開始しました。</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
 
-  <div class="meta" id="status-meta">運行状況データ：読み込み中...</div>
+  <!-- 他のサイト -->
+  <div id="page-other" class="panel">
+    <table>
+      <thead>
+        <tr>
+          <th>サイト名</th>
+          <th>内容</th>
+          <th>リンク</th>
+          <th>備考</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>総合サーバー時計</td>
+          <td>基準時刻・各サーバー時刻の確認</td>
+          <td><a href="#clock-url" onclick="alert('総合サーバー時計のURLを設定してください'); return false;">開く</a></td>
+          <td>並行運用サイト（URL要設定）</td>
+        </tr>
+        <tr>
+          <td>名古屋鉄道 運行情報</td>
+          <td>名鉄公式の運行情報ページ</td>
+          <td><a href="https://top.meitetsu.co.jp/em/ryokaku/format3.html" target="_blank" rel="noopener noreferrer">運行情報</a></td>
+          <td>公式・別タブ</td>
+        </tr>
+        <tr>
+          <td>JR東海 運行状況</td>
+          <td>JR東海公式の運行状況ページ</td>
+          <td><a href="https://traininfo.jr-central.co.jp/" target="_blank" rel="noopener noreferrer">運行状況</a></td>
+          <td>公式・別タブ</td>
+        </tr>
+        <tr>
+          <td>JR西日本 列車運行情報</td>
+          <td>JR西日本公式の運行情報ページ</td>
+          <td><a href="https://trafficinfo.westjr.co.jp/" target="_blank" rel="noopener noreferrer">運行情報</a></td>
+          <td>公式・別タブ</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
 
   <script>
+    let currentPage = 'home';
     let currentCat = 'all';
+
     const rankPriority = {
       suspend: 0,
       delay: 1,
@@ -236,9 +354,18 @@
       return { rank: 'normal', cls: 'badge-normal', label: '通常' };
     }
 
-    function selectTab(cat, btn) {
+    function selectPage(page, btn) {
+      currentPage = page;
+      document.querySelectorAll('#main-tabs button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      const target = document.getElementById(`page-${page}`);
+      if (target) target.classList.add('active');
+    }
+
+    function selectCat(cat, btn) {
       currentCat = cat;
-      document.querySelectorAll('#tabs button').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('#cat-tabs button').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
       render();
     }
