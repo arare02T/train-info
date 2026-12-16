@@ -2,6 +2,7 @@
 <html lang="ja">
 <head>
   <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>運行情報ポータル</title>
   <style>
@@ -36,13 +37,16 @@
       color: #7f1d1d;
     }
     .main-tabs, .cat-tabs {
+      display: -ms-flexbox;
       display: flex;
+      -ms-flex-wrap: wrap;
       flex-wrap: wrap;
-      gap: 4px;
       margin-bottom: 12px;
     }
     .main-tabs button {
       padding: 8px 16px;
+      margin-right: 4px;
+      margin-bottom: 4px;
       border: 1px solid #ccc;
       background: #f5f5f5;
       color: #111;
@@ -55,6 +59,8 @@
     }
     .cat-tabs button {
       padding: 6px 12px;
+      margin-right: 4px;
+      margin-bottom: 4px;
       border: 1px solid #d1d5db;
       background: #f9fafb;
       color: #111;
@@ -166,22 +172,22 @@
   <div id="weather-alert" class="weather-alert"></div>
 
   <div class="main-tabs" id="main-tabs">
-    <button class="active" data-page="home" onclick="selectPage('home', this)">ホーム</button>
-    <button data-page="history" onclick="selectPage('history', this)">更新履歴</button>
-    <button data-page="other" onclick="selectPage('other', this)">他のサイト</button>
+    <button type="button" class="active" data-page="home" onclick="selectPage('home', this)">ホーム</button>
+    <button type="button" data-page="history" onclick="selectPage('history', this)">更新履歴</button>
+    <button type="button" data-page="other" onclick="selectPage('other', this)">他のサイト</button>
   </div>
 
   <!-- ホーム -->
   <div id="page-home" class="panel active">
     <div class="search-wrap">
-      <input type="search" id="search-input" placeholder="路線・会社・エリアで検索（例：JR東海、新幹線、名鉄、岐阜バス）" oninput="render()">
+      <input type="text" id="search-input" placeholder="路線・会社・エリアで検索（例：JR東海、新幹線、名鉄、岐阜バス）" oninput="render()" onkeyup="render()">
     </div>
 
     <div class="cat-tabs" id="cat-tabs">
-      <button class="active" data-cat="all" onclick="selectCat('all', this)">すべて</button>
-      <button data-cat="jr" onclick="selectCat('jr', this)">JR・新幹線</button>
-      <button data-cat="rail" onclick="selectCat('rail', this)">私鉄</button>
-      <button data-cat="bus" onclick="selectCat('bus', this)">バス</button>
+      <button type="button" class="active" data-cat="all" onclick="selectCat('all', this)">すべて</button>
+      <button type="button" data-cat="jr" onclick="selectCat('jr', this)">JR・新幹線</button>
+      <button type="button" data-cat="rail" onclick="selectCat('rail', this)">私鉄</button>
+      <button type="button" data-cat="bus" onclick="selectCat('bus', this)">バス</button>
     </div>
 
     <table>
@@ -258,7 +264,7 @@
           <td><a href="https://www.kotsu.city.nagoya.jp/rp/emergency/" target="_blank" rel="noopener noreferrer">運行情報</a></td>
           <td>公式・別タブ</td>
         </tr>
- </tbody>
+      </tbody>
     </table>
 
     <div class="meta" id="status-meta">運行状況データ：読み込み中...</div>
@@ -275,6 +281,11 @@
         </tr>
       </thead>
       <tbody>
+        <tr>
+          <td>v3.4.0</td>
+          <td>2026/12/17</td>
+          <td>Internet Explorerでも動けるようにしました。</td>
+        </tr>
         <tr>
           <td>v3.3.0</td>
           <td>2026/12/04</td>
@@ -332,12 +343,12 @@
       </thead>
       <tbody>
         <tr>
-  <td>JRサイバーステーション</td>
-  <td>JR各社の列車検索・空席照会などの案内</td>
-  <td><a href="https://www.jr.cyberstation.ne.jp/" target="_blank" rel="noopener noreferrer">公式サイト</a></td>
-  <td>公式案内・別タブ</td>
-</tr>
-       <tr>
+          <td>JRサイバーステーション</td>
+          <td>JR各社の列車検索・空席照会などの案内</td>
+          <td><a href="https://www.jr.cyberstation.ne.jp/" target="_blank" rel="noopener noreferrer">公式サイト</a></td>
+          <td>公式案内・別タブ</td>
+        </tr>
+        <tr>
           <td>e5489（JR西日本ネット予約）</td>
           <td>JR西日本・北陸・山陽・九州方面のきっぷ予約・案内</td>
           <td><a href="https://e5489.jr-odekake.net/e5489/cspc/CBTopMenuPC" target="_blank" rel="noopener noreferrer">公式サイト</a></td>
@@ -371,20 +382,20 @@
           <td>並行運用サイト・別タブ</td>
         </tr>
         <tr>
-  <td>計算マクロ（calc-macro）</td>
-  <td>各種計算・マクロツール</td>
-  <td><a href="https://arare02t.github.io/calc-macro/" target="_blank" rel="noopener noreferrer">開く</a></td>
-  <td>並行運用サイト・別タブ</td>
-</tr>
-</tbody>
+          <td>計算マクロ（calc-macro）</td>
+          <td>各種計算・マクロツール</td>
+          <td><a href="https://arare02t.github.io/calc-macro/" target="_blank" rel="noopener noreferrer">開く</a></td>
+          <td>並行運用サイト・別タブ</td>
+        </tr>
+      </tbody>
     </table>
   </div>
 
   <script>
-    let currentPage = 'home';
-    let currentCat = 'all';
+    var currentPage = 'home';
+    var currentCat = 'all';
 
-    const rankPriority = {
+    var rankPriority = {
       suspend: 0,
       delay: 1,
       transfer: 2,
@@ -392,12 +403,55 @@
       normal: 4
     };
 
+    function hasClass(el, cls) {
+      if (!el || !el.className) return false;
+      var list = el.className.split(/\s+/);
+      for (var i = 0; i < list.length; i++) {
+        if (list[i] === cls) return true;
+      }
+      return false;
+    }
+
+    function setClass(el, cls, enabled) {
+      if (!el) return;
+      var list = el.className ? el.className.split(/\s+/) : [];
+      var next = [];
+      for (var i = 0; i < list.length; i++) {
+        if (list[i] && list[i] !== cls) {
+          next.push(list[i]);
+        }
+      }
+      if (enabled) {
+        next.push(cls);
+      }
+      el.className = next.join(' ');
+    }
+
+    function getAttr(el, name) {
+      if (!el) return '';
+      if (el.getAttribute) {
+        var v = el.getAttribute(name);
+        if (v !== null && v !== undefined) return String(v);
+      }
+      return '';
+    }
+
+    function setAttr(el, name, val) {
+      if (el && el.setAttribute) {
+        el.setAttribute(name, String(val));
+      }
+    }
+
+    function trimText(s) {
+      return String(s || '').replace(/^\s+|\s+$/g, '');
+    }
+
     function classifyBadge(state, note) {
-      const text = (note || '').trim();
-      if (text.includes('見合わせ') || text.includes('見合せ') || text === '運休') {
+      var text = trimText(note);
+      if (text.indexOf('見合わせ') !== -1 || text.indexOf('見合せ') !== -1 || text === '運休') {
         return { rank: 'suspend', cls: 'badge-suspend', label: text || '運転見合わせ' };
       }
-      if (text.includes('振替')) {
+      if (text.indexOf('振替') !== -1) {
         return { rank: 'transfer', cls: 'badge-transfer', label: text || '振替輸送あり' };
       }
       if (state === 'disruption') {
@@ -411,107 +465,205 @@
 
     function selectPage(page, btn) {
       currentPage = page;
-      document.querySelectorAll('#main-tabs button').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
-      const target = document.getElementById(`page-${page}`);
-      if (target) target.classList.add('active');
+      var tabWrap = document.getElementById('main-tabs');
+      if (tabWrap) {
+        var btns = tabWrap.getElementsByTagName('button');
+        for (var i = 0; i < btns.length; i++) {
+          setClass(btns[i], 'active', false);
+        }
+      }
+      setClass(btn, 'active', true);
+
+      var divs = document.getElementsByTagName('div');
+      for (var j = 0; j < divs.length; j++) {
+        if (hasClass(divs[j], 'panel')) {
+          setClass(divs[j], 'active', divs[j].id === 'page-' + page);
+        }
+      }
     }
 
     function selectCat(cat, btn) {
       currentCat = cat;
-      document.querySelectorAll('#cat-tabs button').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
+      var catWrap = document.getElementById('cat-tabs');
+      if (catWrap) {
+        var btns = catWrap.getElementsByTagName('button');
+        for (var i = 0; i < btns.length; i++) {
+          setClass(btns[i], 'active', false);
+        }
+      }
+      setClass(btn, 'active', true);
       render();
+    }
+
+    function getDataRows(tbody) {
+      var list = [];
+      var trs = tbody.getElementsByTagName('tr');
+      for (var i = 0; i < trs.length; i++) {
+        if (getAttr(trs[i], 'data-key')) {
+          list.push(trs[i]);
+        }
+      }
+      return list;
     }
 
     function applyStatusData(data) {
       if (!data) return;
 
-      const alertEl = document.getElementById('weather-alert');
-      if (data.weatherAlert && data.weatherAlert.active) {
-        alertEl.style.display = 'block';
-        alertEl.className = 'weather-alert' + (data.weatherAlert.level === 'warning' ? ' warning' : '');
-        alertEl.textContent = `【気象情報】${data.weatherAlert.title}（${data.weatherAlert.detail}）`;
-      } else {
-        alertEl.style.display = 'none';
+      var alertEl = document.getElementById('weather-alert');
+      if (alertEl) {
+        if (data.weatherAlert && data.weatherAlert.active) {
+          alertEl.style.display = 'block';
+          alertEl.className = 'weather-alert' + (data.weatherAlert.level === 'warning' ? ' warning' : '');
+          var title = data.weatherAlert.title || '';
+          var detail = data.weatherAlert.detail || '';
+          alertEl.innerHTML = '【気象情報】' + title + (detail ? '（' + detail + '）' : '');
+        } else {
+          alertEl.style.display = 'none';
+        }
       }
 
-      const tbody = document.getElementById('portal-body');
-      const rows = Array.from(tbody.querySelectorAll('tr[data-key]'));
-      const companies = data.companies || {};
+      var tbody = document.getElementById('portal-body');
+      if (!tbody) return;
 
-      rows.forEach(tr => {
-        const key = tr.dataset.key;
-        const info = companies[key] || { state: 'normal', note: '' };
-        const badgeInfo = classifyBadge(info.state || 'normal', info.note || '');
+      var rows = getDataRows(tbody);
+      var companies = data.companies || {};
 
-        tr.dataset.rank = badgeInfo.rank;
-        tr.classList.toggle('is-delay', badgeInfo.rank === 'delay');
-        tr.classList.toggle('is-suspend', badgeInfo.rank === 'suspend');
-        tr.classList.toggle('is-transfer', badgeInfo.rank === 'transfer');
+      for (var i = 0; i < rows.length; i++) {
+        var tr = rows[i];
+        var key = getAttr(tr, 'data-key');
+        var info = companies[key] || { state: 'normal', note: '' };
+        var badgeInfo = classifyBadge(info.state || 'normal', info.note || '');
 
-        const badge = tr.querySelector('.badge');
-        if (badge) {
-          badge.className = `badge ${badgeInfo.cls}`;
-          badge.textContent = badgeInfo.label;
+        setAttr(tr, 'data-rank', badgeInfo.rank);
+        setClass(tr, 'is-delay', badgeInfo.rank === 'delay');
+        setClass(tr, 'is-suspend', badgeInfo.rank === 'suspend');
+        setClass(tr, 'is-transfer', badgeInfo.rank === 'transfer');
+
+        var spans = tr.getElementsByTagName('span');
+        for (var s = 0; s < spans.length; s++) {
+          if (hasClass(spans[s], 'badge')) {
+            spans[s].className = 'badge ' + badgeInfo.cls;
+            spans[s].innerHTML = badgeInfo.label;
+            break;
+          }
         }
-      });
+      }
 
-      rows.sort((a, b) => {
-        const pa = rankPriority[a.dataset.rank || 'normal'] ?? 4;
-        const pb = rankPriority[b.dataset.rank || 'normal'] ?? 4;
+      rows.sort(function (a, b) {
+        var rankA = getAttr(a, 'data-rank') || 'normal';
+        var rankB = getAttr(b, 'data-rank') || 'normal';
+        var pa = (rankPriority[rankA] !== undefined) ? rankPriority[rankA] : 4;
+        var pb = (rankPriority[rankB] !== undefined) ? rankPriority[rankB] : 4;
         if (pa !== pb) return pa - pb;
-        return Number(a.dataset.order || 99) - Number(b.dataset.order || 99);
+        var oa = parseInt(getAttr(a, 'data-order'), 10);
+        var ob = parseInt(getAttr(b, 'data-order'), 10);
+        if (isNaN(oa)) oa = 99;
+        if (isNaN(ob)) ob = 99;
+        return oa - ob;
       });
 
-      rows.forEach(tr => tbody.appendChild(tr));
+      for (var j = 0; j < rows.length; j++) {
+        tbody.appendChild(rows[j]);
+      }
 
-      const metaEl = document.getElementById('status-meta');
-      if (data.weatherAlert && data.weatherAlert.updatedAt) {
-        metaEl.textContent = `最終更新：${data.weatherAlert.updatedAt}`;
-      } else {
-        metaEl.textContent = '運行状況データ反映済み';
+      var metaEl = document.getElementById('status-meta');
+      if (metaEl) {
+        if (data.weatherAlert && data.weatherAlert.updatedAt) {
+          metaEl.innerHTML = '最終更新：' + data.weatherAlert.updatedAt;
+        } else {
+          metaEl.innerHTML = '運行状況データ反映済み';
+        }
       }
     }
 
     function render() {
-      const q = document.getElementById('search-input').value.trim().toLowerCase();
-      const tbody = document.getElementById('portal-body');
-      const rows = Array.from(tbody.querySelectorAll('tr[data-key]'));
-      let visible = 0;
+      var input = document.getElementById('search-input');
+      var q = trimText(input ? input.value : '').toLowerCase();
+      var tbody = document.getElementById('portal-body');
+      if (!tbody) return;
 
-      rows.forEach(tr => {
-        const matchCat = currentCat === 'all' || tr.dataset.cat === currentCat;
-        const matchText = !q || tr.textContent.toLowerCase().includes(q);
-        const show = matchCat && matchText;
+      var rows = getDataRows(tbody);
+      var visible = 0;
+
+      for (var i = 0; i < rows.length; i++) {
+        var tr = rows[i];
+        var cat = getAttr(tr, 'data-cat');
+        var matchCat = (currentCat === 'all') || (cat === currentCat);
+        var rowText = (tr.textContent || tr.innerText || '').toLowerCase();
+        var matchText = !q || (rowText.indexOf(q) !== -1);
+        var show = matchCat && matchText;
         tr.style.display = show ? '' : 'none';
         if (show) visible++;
-      });
+      }
 
-      let emptyRow = tbody.querySelector('tr.empty-row');
+      var emptyRow = document.getElementById('empty-status-row');
       if (visible === 0) {
         if (!emptyRow) {
           emptyRow = document.createElement('tr');
-          emptyRow.className = 'empty-row';
+          emptyRow.id = 'empty-status-row';
           emptyRow.innerHTML = '<td colspan="5" class="empty">該当する運行情報はありません。</td>';
           tbody.appendChild(emptyRow);
         }
-      } else if (emptyRow) {
-        emptyRow.remove();
+      } else if (emptyRow && emptyRow.parentNode) {
+        emptyRow.parentNode.removeChild(emptyRow);
       }
     }
 
-    async function loadStatus() {
+    function parseJsonSafe(txt) {
       try {
-        const res = await fetch(`./status.json?t=${Date.now()}`, { cache: 'no-store' });
-        if (!res.ok) throw new Error('status.json not found');
-        const data = await res.json();
+        if (window.JSON && typeof window.JSON.parse === 'function') {
+          return window.JSON.parse(txt);
+        }
+        return (new Function('return (' + txt + ')'))();
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function handleStatusLoaded(txt, ok) {
+      var metaEl = document.getElementById('status-meta');
+      var data = ok ? parseJsonSafe(txt) : null;
+      if (data) {
         applyStatusData(data);
-      } catch {
-        document.getElementById('status-meta').textContent = '運行状況データを取得できませんでした';
+      } else if (metaEl) {
+        metaEl.innerHTML = '運行状況データを取得できませんでした';
       }
       render();
+    }
+
+    function loadStatus() {
+      var url = './status.json?t=' + (new Date().getTime());
+
+      if (typeof window.fetch === 'function') {
+        window.fetch(url, { cache: 'no-store' }).then(function (res) {
+          if (!res || !res.ok) {
+            handleStatusLoaded('', false);
+            return;
+          }
+          res.text().then(function (txt) {
+            handleStatusLoaded(txt, true);
+          }, function () {
+            handleStatusLoaded('', false);
+          });
+        }, function () {
+          handleStatusLoaded('', false);
+        });
+        return;
+      }
+
+      try {
+        var xhr = new XMLHttpRequest();
+        xhr.open('GET', url, true);
+        xhr.onreadystatechange = function () {
+          if (xhr.readyState === 4) {
+            var ok = (xhr.status >= 200 && xhr.status < 400) || (xhr.status === 0 && xhr.responseText);
+            handleStatusLoaded(xhr.responseText || '', Boolean(ok));
+          }
+        };
+        xhr.send(null);
+      } catch (e) {
+        handleStatusLoaded('', false);
+      }
     }
 
     loadStatus();
