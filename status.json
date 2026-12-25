@@ -4,7 +4,7 @@
     "level": "none",
     "title": "",
     "detail": "",
-    "updatedAt": "2026-12-25 15:25:18 JST"
+    "updatedAt": "2026-12-25 16:38:00 JST"
   },
   "companies": {
     "jr-central-zairaisen": {
@@ -16,8 +16,8 @@
       "note": ""
     },
     "meitetsu": {
-      "state": "disruption",
-      "note": "遅延"
+      "state": "normal",
+      "note": ""
     },
     "meitetsu-bus": {
       "state": "normal",
