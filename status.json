@@ -4,7 +4,7 @@
     "level": "none",
     "title": "",
     "detail": "",
-    "updatedAt": "2026-12-28 01:55:03 JST"
+    "updatedAt": "2026-12-28 02:18:59 JST"
   },
   "companies": {
     "jr-central-zairaisen": {
@@ -28,8 +28,8 @@
       "note": ""
     },
     "jr-west": {
-      "state": "normal",
-      "note": ""
+      "state": "disruption",
+      "note": "遅延"
     },
     "odekake-net": {
       "state": "normal",
